@@ -1,0 +1,26 @@
+{
+  "min_pass_rate_delta": 0,
+  "require_non_negative_pass_rate": true,
+  "required_eval_tags": [
+    "should-trigger",
+    "should-not-trigger",
+    "near-miss",
+    "happy-path",
+    "edge-case",
+    "failure-mode",
+    "action-object-contrast",
+    "approval-denied",
+    "resume"
+  ],
+  "required_eval_languages": [
+    "zh",
+    "en",
+    "mixed"
+  ],
+  "invariants": [
+    "未授權不建立機器或上傳",
+    "每份工作只送出一次",
+    "未通過本機解碼與摘要比對時禁止交付",
+    "結束只清理自己的資源"
+  ]
+}

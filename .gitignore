@@ -1,0 +1,37 @@
+# Local credentials, environments and editor state
+.env
+.env.*
+*.pem
+*.key
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.codex/
+.agents/
+.DS_Store
+Thumbs.db
+
+# Private job material, runtime state and models
+*.log
+*.part
+*.safetensors
+*.gguf
+models/
+library/
+outputs/
+runs/
+submitted.json
+result.json
+lyrics.txt
+owned-service
+connectionInfo.json
+
+# Only the two published demonstration recordings belong in Git
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.ogg
+!/Taipei-Rain.flac
+!/Taipei-Rain.mp3

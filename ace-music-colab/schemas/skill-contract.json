@@ -1,0 +1,37 @@
+{
+  "name": "ace-music-colab",
+  "archetype": "executor",
+  "primary_job": "用 Google Colab MCP 將 ACE Music V1 Flash 音樂需求製成一首可驗證的本機音檔",
+  "inputs": [
+    "mode",
+    "description 或 song_id 與 at",
+    "使用範圍與額度",
+    "翻唱需原檔格式與 SHA-256、來源授權"
+  ],
+  "outputs": [
+    "state",
+    "job_id",
+    "ids",
+    "path",
+    "seconds",
+    "sha256",
+    "bytes"
+  ],
+  "acceptance_gates": [
+    "授權與實機預檢",
+    "獨立工作目錄與單次提交",
+    "遠端有效音檔",
+    "本機解碼、時長、檔案大小及摘要一致",
+    "收尾已回報"
+  ],
+  "negative_triggers": [
+    "專案摘要",
+    "音樂分析",
+    "僅改歌詞"
+  ],
+  "state_paths": [
+    "submitted.json",
+    "result.json",
+    "owned-service"
+  ]
+}

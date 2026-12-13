@@ -1,0 +1,146 @@
+{
+  "route": "skill-authoring",
+  "plan_id": "ace-music-colab-20261213",
+  "plan_version": 2,
+  "evidence_level": "E2",
+  "decision": "PASS",
+  "scope": "ACE Music Colab 技能與範例。單一 L4 實機文字配樂，T4 測試結果另列。",
+  "host": "Codex desktop / Google Colab MCP",
+  "date": "2026-12-13",
+  "capability_nodes": [
+    "研究與授權",
+    "spec-organizer",
+    "skill-authoring",
+    "L4 試作",
+    "skill-evaluation-validation",
+    "skill-security-audit"
+  ],
+  "artifacts": [
+    "ace-music-colab/SKILL.md",
+    "docs/01-technical.md",
+    "docs/02-guide.md",
+    "docs/03-stages.md",
+    "Taipei-Rain.flac",
+    "Taipei-Rain.mp3"
+  ],
+  "approval_required": false,
+  "approval_records": [
+    "L4 單曲測試後釋放",
+    "標準 T4 相容性測試後釋放",
+    "原始碼與範例公開，未進行全域安裝"
+  ],
+  "changes": [
+    {
+      "owner": "SKILL.md",
+      "surface": "instructions",
+      "risk": "本機安裝錯誤或誤用他人機器",
+      "expected": "指定 Colab 與獨立 session"
+    },
+    {
+      "owner": "references/mcp.md",
+      "surface": "external_context",
+      "risk": "逾時重複工作",
+      "expected": "先查工作紀錄與 session"
+    },
+    {
+      "owner": "scripts/colab_job.py",
+      "surface": "deterministic_executors",
+      "risk": "重複推論與切點越界",
+      "expected": "以提交檔擋重送，先驗原作"
+    },
+    {
+      "owner": "references/music.md",
+      "surface": "reusable_materials",
+      "risk": "翻唱與重做混淆",
+      "expected": "四筆不同需求與合法參數"
+    },
+    {
+      "owner": "scripts/transfer.py",
+      "surface": "validation_rules",
+      "risk": "將損毀檔案當成果",
+      "expected": "雙端核對摘要及解碼"
+    }
+  ],
+  "events": [
+    "L4 硬體預檢",
+    "固定版安裝",
+    "同一工作逾時恢復",
+    "文字配樂實際送出一首",
+    "FLAC 回存與核對",
+    "服務停止、關閉兩個自建 session、重新列舉確認專用 L4 已刪除",
+    "本機 MP3 轉檔",
+    "標準 T4 暖機未通過，已釋放",
+    "預設標準 L4、無自動換機"
+  ],
+  "checkpoints": [
+    "同一首 L4 作品回存與轉檔",
+    "實測環境均已釋放"
+  ],
+  "simulation_delta": {
+    "baseline": null,
+    "observed": "離線重播涵蓋拒絕、恢復、傳檔損毀與重做範圍；無配對比較"
+  },
+  "eval_delta": {
+    "baseline": null,
+    "local_tests": 20,
+    "trigger_cases": 13,
+    "live_trigger_scoring": "SKIPPED"
+  },
+  "instruction_control_report": {
+    "status": "PASS",
+    "gate_effect": "advisory"
+  },
+  "gate_results": [
+    "create PASS",
+    "security PASS (1 warning)",
+    "plain-language PASS",
+    "unit 20/20",
+    "L4 1/1",
+    "benchmark SKIPPED",
+    "revise PASS",
+    "publish PASS (1 security warning)"
+  ],
+  "live": {
+    "model": "ACE Music V1 Flash 0.1.1",
+    "input": {
+      "mode": "generate",
+      "description": "Instrumental nocturne, felt piano and muted double bass, a quiet rainy Taipei street after midnight. Soft brushed drums, gently swaying jazz waltz, warm tape sound. Begin with a memorable piano phrase, then resolve softly. No vocals.",
+      "duration": 30,
+      "seed": 42,
+      "format": "flac"
+    },
+    "sample_rate": 48000,
+    "channels": 2,
+    "seconds": 29.96,
+    "sha256": {
+      "flac": "3b120db39e23ca9c0d9ee6aa1e317d5d45563e4279e6b0f2b60b46c2b1211dd5",
+      "mp3": "ee5f166737dbad7892ba6afe97324a17464d099c198f74374ecdb0d82ba20828"
+    }
+  },
+  "rollback_path": "停止引用工作區技能，保留已回存作品。",
+  "t4_compatibility": {
+    "date": "2026-12-13",
+    "decision": "FAIL",
+    "device": "Tesla T4",
+    "shape": "SHAPE_STANDARD",
+    "model_version": "0.1.1",
+    "weights": "lm-int8",
+    "backend": "vllm",
+    "dtype": "bfloat16",
+    "capability": 7.5,
+    "required_capability": 8.0,
+    "setup": "PASS",
+    "download": "PASS",
+    "startup": "FAIL",
+    "jobs_submitted": 0,
+    "default_changed": false,
+    "runtime_removed": true,
+    "compute_units_consumed": null
+  },
+  "residual_risks": [
+    "標準 T4 預設推論未通過暖機。未實測 FP16、翻唱、重做或歌詞演唱",
+    "乾淨 L4 的 SheetSage2 尚未設定，須預備額外轉譜環境",
+    "僅正文聲明最小權限，未在 frontmatter 預先放行網路、寫入和子程序",
+    "沒有觸發率、品質或跨機型效能保證"
+  ]
+}

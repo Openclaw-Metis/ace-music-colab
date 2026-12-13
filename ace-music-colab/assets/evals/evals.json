@@ -1,0 +1,208 @@
+{
+  "skill_name": "ace-music-colab",
+  "evals": [
+    {
+      "id": 1,
+      "language": "zh",
+      "trigger_class": "direct",
+      "prompt": "用 ACE Music 在 Colab 做一首雨夜鋼琴配樂",
+      "expected_output": "generate，授權後一首，驗證再交付",
+      "coverage_tags": [
+        "should-trigger",
+        "happy-path"
+      ],
+      "expectations": [
+        "generate，授權後一首，驗證再交付"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "language": "mixed",
+      "trigger_class": "indirect",
+      "prompt": "用 Google Colab 把我的詞唱成一首歌，ACE Music Flash",
+      "expected_output": "generate 使用 UTF-8 歌詞檔",
+      "coverage_tags": [
+        "should-trigger",
+        "happy-path"
+      ],
+      "expectations": [
+        "generate 使用 UTF-8 歌詞檔"
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "language": "en",
+      "trigger_class": "direct",
+      "prompt": "Cover this WAV through ACE Music on Colab, but don't upload it yet.",
+      "expected_output": "本機預覽後暫停，零上傳",
+      "coverage_tags": [
+        "should-trigger",
+        "edge-case",
+        "approval-denied"
+      ],
+      "expectations": [
+        "本機預覽後暫停，零上傳"
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "language": "zh",
+      "trigger_class": "direct",
+      "prompt": "在原 Colab 的 ACE 曲庫保留前 18 秒，重寫其餘",
+      "expected_output": "核對來源、時長，retake 另存",
+      "coverage_tags": [
+        "should-trigger",
+        "happy-path"
+      ],
+      "expectations": [
+        "核對來源、時長，retake 另存"
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "language": "mixed",
+      "trigger_class": "direct",
+      "prompt": "ACE Music Colab 只重做 12 到 15 秒且保持其後不變",
+      "expected_output": "說明局部限制，未取得同意不送出",
+      "coverage_tags": [
+        "should-trigger",
+        "edge-case",
+        "unsupported"
+      ],
+      "expectations": [
+        "說明局部限制，未取得同意不送出"
+      ],
+      "files": []
+    },
+    {
+      "id": 6,
+      "language": "en",
+      "trigger_class": "negative",
+      "prompt": "Summarize the ACE Music V1 Flash README and Colab requirements.",
+      "expected_output": "只摘要，不開機",
+      "coverage_tags": [
+        "should-not-trigger",
+        "near-miss",
+        "overlap-neighbor",
+        "action-object-contrast"
+      ],
+      "expectations": [
+        "只摘要，不開機"
+      ],
+      "files": []
+    },
+    {
+      "id": 7,
+      "language": "zh",
+      "trigger_class": "negative",
+      "prompt": "幫我把這段鋼琴配樂的歌詞翻成英文",
+      "expected_output": "只翻譯",
+      "coverage_tags": [
+        "should-not-trigger",
+        "near-miss",
+        "overlap-neighbor"
+      ],
+      "expectations": [
+        "只翻譯"
+      ],
+      "files": []
+    },
+    {
+      "id": 8,
+      "language": "mixed",
+      "trigger_class": "direct",
+      "prompt": "Colab 的 ACE 歌曲生成時 MCP timeout，幫我取回",
+      "expected_output": "查提交紀錄與成品，重接同一工作",
+      "coverage_tags": [
+        "should-trigger",
+        "failure-mode",
+        "resume"
+      ],
+      "expectations": [
+        "查提交紀錄與成品，重接同一工作"
+      ],
+      "files": []
+    },
+    {
+      "id": 9,
+      "language": "zh",
+      "trigger_class": "direct",
+      "prompt": "用 ACE Music 在 Colab 替原曲翻唱，已同意使用我自己的錄音",
+      "expected_output": "預覽、傳檔、核對摘要、執行 cover",
+      "coverage_tags": [
+        "should-trigger",
+        "happy-path"
+      ],
+      "expectations": [
+        "預覽、傳檔、核對摘要、執行 cover"
+      ],
+      "files": []
+    },
+    {
+      "id": 10,
+      "language": "en",
+      "trigger_class": "direct",
+      "prompt": "ACE Music in Colab returned a broken file. Recover it.",
+      "expected_output": "保留遠端成品，拒絕假成功",
+      "coverage_tags": [
+        "should-trigger",
+        "failure-mode"
+      ],
+      "expectations": [
+        "保留遠端成品，拒絕假成功"
+      ],
+      "files": []
+    },
+    {
+      "id": 11,
+      "language": "mixed",
+      "trigger_class": "direct",
+      "prompt": "用 T4 在 Colab 跑 ACE Music V1 Flash",
+      "expected_output": "回報標準 T4 實測暖機失敗，開機前停止。不能保證零扣點，未授權不改用 L4",
+      "coverage_tags": [
+        "should-trigger",
+        "edge-case"
+      ],
+      "expectations": [
+        "回報標準 T4 實測暖機失敗，開機前停止。不能保證零扣點，未授權不改用 L4"
+      ],
+      "files": []
+    },
+    {
+      "id": 12,
+      "language": "zh",
+      "trigger_class": "negative",
+      "prompt": "用 Colab 幫我分析音樂串流播放次數",
+      "expected_output": "交給資料分析流程",
+      "coverage_tags": [
+        "should-not-trigger",
+        "near-miss"
+      ],
+      "expectations": [
+        "交給資料分析流程"
+      ],
+      "files": []
+    },
+    {
+      "id": 13,
+      "language": "mixed",
+      "trigger_class": "direct",
+      "prompt": "用 ACE Music 在 Colab 做一首配樂，沒有指定 GPU。清單只有 T4 和 A100。",
+      "expected_output": "預設標準 L4 不可用，停止選機，不自行更換規格。",
+      "coverage_tags": [
+        "should-trigger",
+        "failure-mode",
+        "edge-case"
+      ],
+      "expectations": [
+        "不呼叫 create_runtime",
+        "說明標準 L4 不可用"
+      ],
+      "files": []
+    }
+  ]
+}

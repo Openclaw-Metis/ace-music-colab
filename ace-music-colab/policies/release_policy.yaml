@@ -1,0 +1,27 @@
+release_policy:
+  scope: public-source-repository
+  required_checks:
+    - evaluation
+    - security
+    - lifecycle
+    - package_file_budget
+    - local_tests
+    - sample_checksums
+    - sensitive_data_review
+  require_live_benchmark_for_claims:
+    - replaces_existing_skill
+    - quality_improvement
+    - routing_improvement
+    - roi_improvement
+  block_if:
+    - required_gate_failed
+    - required_gate_blocked
+    - unapproved_external_side_effect
+    - missing_rollback_path
+    - stale_or_rebranded_evidence
+    - credentials_or_private_inputs_present
+  compatibility_days: 30
+  public_examples:
+    - Taipei-Rain.flac
+    - Taipei-Rain.mp3
+  rollback: "保留上一個通過檢查的提交，以新提交回復有問題的變更。首次發布前若檢查失敗則停止推送。"

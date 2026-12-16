@@ -1,7 +1,7 @@
 ---
 name: ace-music-colab
 description: "適用於想用 ACE Music V1 Flash 與 Google Colab MCP 製作、翻唱、重做或取回歌曲和配樂的請求。接受自然語言、歌詞、已獲授權的錄音或 Colab 曲庫作品，交付經驗證的本機音檔。單純寫詞、摘要專案、一般音訊分析、管理其他 Colab 工作時不使用。"
-metadata: {"author":"Openclaw-Metis","language":"zh-TW","category":"music","short-description":"透過 Google Colab MCP 生成、翻唱或重寫歌曲後段，驗證後回存本機。","version":"0.1.0"}
+metadata: {"author":"Openclaw-Metis","language":"zh-TW","category":"music","short-description":"透過 Google Colab MCP 生成、翻唱或重寫歌曲後段，驗證後回存本機。","version":"0.2.0"}
 ---
 
 # [ACE Music](https://acemusic.ai) × Google Colab
@@ -23,7 +23,7 @@ metadata: {"author":"Openclaw-Metis","language":"zh-TW","category":"music","shor
 - 先取得具體授權，涵蓋雲端執行、機型與曲數、傳送的素材、模型下載與收尾方式。已授權部分直接沿用。提醒額度消耗及[模型授權入口](https://github.com/ACE-Music/ACE-Music-V1-Flash#license)。未核准額外費用或額度時只整理草稿。
 
 ## 2. 選機與準備
-- 新工作預設使用標準 NVIDIA L4。先核對成本與機型，L4 不可用時回報原因並停止，其他機型須另外指定及授權。要求零扣點且無法確認時，停在開機前。標準 T4 在此版 vLLM 暖機失敗，指定 T4 時說明原因並停止，不自動改用其他機型。
+- 新工作預設使用標準 NVIDIA T4。先核對成本與機型，T4 不可用時回報原因並停止，其他機型（如 L4、A100）須另外指定及授權。要求零扣點且無法確認時，停在開機前。T4 的語言模型以 FP16 執行，首次暖機約 15 分鐘；使用者重視速度時可說明 L4 選項，等其指定。
 - 建立、重接或回收環境時，按[Google Colab MCP 執行手冊](references/mcp.md)逐步操作。先查已配置機器，再看可申請規格。只開已授權的機器與自己的 session。缺連線或安全傳檔能力時說明缺口。
 - 在可用的本機 Python 先呼叫[固定版本的工作程式](scripts/colab_job.py)的 validate(job)。將該檔完整文字送到專屬 session 定義函式，依序 probe、建立或重接 Studio、安裝、準備、啟動。只使用已核對的 CLI。
 - 保存 job_id、runtime、session、root、port 和各步 executionId。憑證留在工具記憶體。若已有 submitted.json，先驗現有結果，避免再送出。

@@ -31,7 +31,7 @@
 |song_id、at|只用完整、已驗證的曲庫歌曲識別碼。切點為秒，嚴格大於零、小於原曲長度且小於 600。該命令只保留前段，拒絕 end、換詞或指定重做後長度。|
 
 ## 來源與失敗處理
-依 [CLI 手冊](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/skills/acemusic/references/cli.md)與實測 v0.1.1 的 run、retake、show 說明。上游演進時重驗旗標。限制字數、檔案大小、種子範圍與輸出型別是本技能保守設定。
+依 [CLI 手冊](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/skills/acemusic/references/cli.md)與實測 v0.1.1、v0.1.2 的 run、retake、show 說明。上游演進時重驗旗標。限制字數、檔案大小、種子範圍與輸出型別是本技能保守設定。
 
 本技能僅在確認上游轉譜元件 SheetSage2 就緒後開放翻唱。缺元件時檢查 acemusic sheetsage2 --help，回報具體需求，未取得額外下載授權先停。翻唱不承諾複製聲線。重做需要原始生成資料；原曲庫已釋放就說明限制，取得同意才改用音檔翻唱。遇到「只改中間」時說清楚後段會被重寫，等待選擇。禁止默默裁切、改成文字新曲或增加候選數。
 

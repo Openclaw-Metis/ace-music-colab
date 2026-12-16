@@ -1,13 +1,13 @@
 # 在 Codex 使用 Google Colab MCP
 
-依 2026-12-13 已連接 Google Colab MCP 的工具說明及 L4、標準 T4 實測整理。先以宿主查可用工具與 schema。本文用工具尾名，Codex 可見的名稱可能帶 mcp__codex_apps__google_colab_ 前綴。只接受該連接器，不以第三方端點替代。指令分次送出，每次等待結果，執行中的同一 session 不併送。
+依 2026-12-13 與 2026-12-16 已連接 Google Colab MCP 的工具說明及 L4、標準 T4 實測整理。先以宿主查可用工具與 schema。本文用工具尾名，Codex 可見的名稱可能帶 mcp__codex_apps__google_colab_ 前綴。只接受該連接器，不以第三方端點替代。指令分次送出，每次等待結果，執行中的同一 session 不併送。
 
 ## 1. 授權與選機
 核對資料去向、成本、曲數與回收選項。主機需本機 Python 3.11+、可信任的 ffprobe 和 ffmpeg、可隱藏輸入的終端及 HTTPS 傳檔權限。先在本機讀入 scripts/colab_job.py 的 validate 檢查請求，避免花費額度才發現輸入錯誤。僅傳本次必要資料。保留程式與 JSON 的邊界，所有使用者字串經 JSON 序列化，禁止插入命令。
 
 - [Google 說明](https://developers.google.com/health-ai-developer-foundations/faqs)列出免費層可提供 T4，實際資源隨供應變動。[Colab FAQ](https://research.google.com/colaboratory/faq.html?hl=en)說明付費方案依運算點數使用資源。eligible 只代表可申請，這版 MCP 不能鎖定免費層或證明扣點率為零。要求零扣點且無法確認時，停在 create_runtime 前。
 - list_runtimes({}) 只擷取 name、runtimeSpec。原曲優先找原機、原 root。先評估既有工作，不搶占使用中裝置。只有無合適機器且已授權時，才用 list_runtime_specs({}) 取 eligible 為 true 的完整 key。
-- 新工作預設選 NVIDIA L4 標準版。優先使用已核准且符合此規格的閒置機器。若需要新機，將 list_runtime_specs 回應中的 runtimeSpecs 傳入本機 colab_job.default_runtime_spec，僅採其回傳的完整 key。若回報 standard_l4_unavailable，停止選機，禁止依清單順序自動換機。重接或重做時優先確認原曲庫所在的機器。
+- 新工作預設選 NVIDIA T4 標準版。優先使用已核准且符合此規格的閒置機器。若需要新機，將 list_runtime_specs 回應中的 runtimeSpecs 傳入本機 colab_job.default_runtime_spec，僅採其回傳的完整 key。若回報 standard_t4_unavailable，停止選機，禁止依清單順序自動換機。重接或重做時優先確認原曲庫所在的機器。
 - create_runtime({runtime:{runtimeSpec:key},requestId:uuid4})。可自訂唯一 runtimeId。逾時重用完全相同請求。FAILED_PRECONDITION 回報容量或配額，保持原預算。機器名稱取回應 name。
 - create_session({parent:runtimeName,sessionId:ownId})，以小寫字母起頭，自訂本工作專屬 ID。保留回應 name。既有狀態只重用自己開的 session。
 - execute_code({session:name,executionId:uuid4,code:pythonText})。使用 UUID v4，每個新步驟不同。只傳 session，不傳 runtime。成功須核對 executionError、outputTruncated、stdout、result 及下一步檢查。不要把連線物件、環境或原始日誌印出。
@@ -19,7 +19,7 @@
 print(probe())
 ```
 
-先核對機型、可用顯存、磁碟、驅動和算力版本。技能的自動準備採保守門檻 14,000 MiB 可用顯存、40 GiB 空間和 compute capability ≥ 8.0，並非官方最低需求。L4 實測成功。2026-12-13 標準 Tesla T4 實測失敗。ACE Music 0.1.1 自動選擇 INT8 權重，但 vLLM 使用 BF16 運算，要求算力版本至少 8.0，T4 為 7.5。一般製作在申請 T4 前停止，未授權不能換機。FP16 尚未實測，單純分階段載入無法改變運算精度。
+先核對機型、可用顯存、磁碟、驅動和算力版本。技能的自動準備採保守門檻 14,000 MiB 可用顯存、40 GiB 空間和 compute capability ≥ 7.5，並非官方最低需求。7.5 是 vLLM 0.34.0 的下限，涵蓋 Turing（T4）；V100 的 7.0 仍不支援。ACE Music 0.1.1 在 T4 因 BF16 暖機失敗；0.1.2 起在算力低於 8.0 時改用 FP16（可用 ACEMUSIC_VLLM_DTYPE 覆寫）。2026-12-16 標準 Tesla T4 以 0.1.2 實測成功，服務首次啟動約 876 秒，其中 vLLM 初始化約 531 秒，一首 30 秒配樂約 43 秒。暖機較久，start 會超過單次執行上限，請依第 4 節沿用原 executionId 重接。
 
 ```python
 studio = Studio.create(authorized=True)
@@ -34,7 +34,7 @@ print(studio.prepare("setup"))
 print(studio.prepare("download"))
 ```
 
-檢查 hardware 回應 supported 與記憶體建議，若不支援就停。在 [v0.1.1 發行檔](https://github.com/ACE-Music/ACE-Music-V1-Flash/releases/tag/v0.1.1)核對 Linux x86_64 壓縮檔 SHA-256 後才取出 CLI，執行官方 setup 準備獨立環境，再從 Hugging Face 下載模型。來源更新需要重新確認摘要與介面。保留既有工作區時，先查環境、檔案與埠的歸屬，不重裝或覆蓋。
+檢查 hardware 回應 supported 與記憶體建議，若不支援就停。在 [v0.1.2 發行檔](https://github.com/ACE-Music/ACE-Music-V1-Flash/releases/tag/v0.1.2)核對 Linux x86_64 壓縮檔 SHA-256 後才取出 CLI，執行官方 setup 準備獨立環境，再從 Hugging Face 下載模型。來源更新需要重新確認摘要與介面。保留既有工作區時，先查環境、檔案與埠的歸屬，不重裝或覆蓋。
 
 翻唱先執行 print(studio.cover_status())。若為 False，回報缺少 SheetSage2，停在上傳之前。若使用者已有可信任且核准的完整套件，以 studio.cover_status(folder, authorized=True) 指定 /content 之下含 SheetSage2/、MERT-v2-FullSong/、.venv/ 的絕對目錄，取得 True 才繼續。v0.1.1 的 sheetsage2 指令可設定已有資料夾，本技能未自動下載該套件。不要因缺少轉譜能力就假裝用文字重建等同翻唱。
 

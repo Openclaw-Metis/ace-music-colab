@@ -142,28 +142,33 @@ class Music(unittest.TestCase):
             probe.assert_not_called()
             call.assert_not_called()
 
-    def test_select_standard_l4_by_default(self):
+    def test_select_standard_t4_by_default(self):
         shape = dict(variant="VARIANT_GPU", shape="SHAPE_STANDARD")
         options = [dict(key=shape | dict(accelerator=gpu), eligible=True)
-                   for gpu in ("T4", "A100", "L4")]
+                   for gpu in ("L4", "A100", "T4")]
         self.assertEqual(j.default_runtime_spec(options), options[-1]["key"])
 
     def test_no_implicit_accelerator_or_memory_upgrade(self):
-        key = dict(accelerator="L4", variant="VARIANT_GPU", shape="SHAPE_STANDARD")
+        key = dict(accelerator="T4", variant="VARIANT_GPU", shape="SHAPE_STANDARD")
         options = [
             dict(key=key, eligible=False),
             dict(key=key),
             dict(key=key | dict(shape="SHAPE_HIGHMEM"), eligible=True),
-            dict(key=key | dict(accelerator="T4"), eligible=True),
+            dict(key=key | dict(accelerator="L4"), eligible=True),
             dict(key=key | dict(accelerator="A100"), eligible=True),
         ]
-        with self.assertRaisesRegex(ValueError, "standard_l4_unavailable"):
+        with self.assertRaisesRegex(ValueError, "standard_t4_unavailable"):
             j.default_runtime_spec(options)
 
-    def test_t4_review(self):
-        with patch.object(j, "probe", return_value=dict(capability=7.5)):
-            with self.assertRaisesRegex(ValueError, "pre_ampere"):
+    def test_turing_minimum(self):
+        with patch.object(j, "probe", return_value=dict(capability=7.0, free_mib=16000, disk_gib=100)):
+            with self.assertRaisesRegex(ValueError, "pre_turing"):
                 j.Studio.create(authorized=True)
+        t4 = dict(capability=7.5, free_mib=14913, disk_gib=235)
+        with patch.object(j, "probe", return_value=t4), patch.object(j.Path, "mkdir") as mkdir:
+            studio = j.Studio.create(authorized=True)
+            mkdir.assert_called_once_with(mode=0o700)
+            self.assertTrue(str(studio.root).startswith("/content/ace-"))
 
     def test_path_restrictions(self):
         with self.assertRaises(ValueError):

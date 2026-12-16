@@ -4,7 +4,7 @@
   "plan_version": 2,
   "evidence_level": "E2",
   "decision": "PASS",
-  "scope": "ACE Music Colab 技能與範例。單一 L4 實機文字配樂，T4 測試結果另列。",
+  "scope": "ACE Music Colab 技能與範例。L4 實機文字配樂與回存；標準 T4 以 v0.1.2 實機生成後改為預設。",
   "host": "Codex desktop / Google Colab MCP",
   "date": "2026-12-13",
   "capability_nodes": [
@@ -27,7 +27,8 @@
   "approval_records": [
     "L4 單曲測試後釋放",
     "標準 T4 相容性測試後釋放",
-    "原始碼與範例公開，未進行全域安裝"
+    "原始碼與範例公開，未進行全域安裝",
+    "標準 T4 v0.1.2 單曲測試後釋放"
   ],
   "changes": [
     {
@@ -70,7 +71,8 @@
     "服務停止、關閉兩個自建 session、重新列舉確認專用 L4 已刪除",
     "本機 MP3 轉檔",
     "標準 T4 暖機未通過，已釋放",
-    "預設標準 L4、無自動換機"
+    "預設標準 T4、無自動換機",
+    "標準 T4 以 v0.1.2 FP16 暖機並生成一首，已釋放"
   ],
   "checkpoints": [
     "同一首 L4 作品回存與轉檔",
@@ -96,6 +98,7 @@
     "plain-language PASS",
     "unit 20/20",
     "L4 1/1",
+    "T4 1/1 (v0.1.2)",
     "benchmark SKIPPED",
     "revise PASS",
     "publish PASS (1 security warning)"
@@ -138,9 +141,39 @@
     "compute_units_consumed": null
   },
   "residual_risks": [
-    "標準 T4 預設推論未通過暖機。未實測 FP16、翻唱、重做或歌詞演唱",
+    "T4 以 FP16 執行，未與 BF16 比較聽感；T4 未實測翻唱、重做、歌詞演唱與下載回本機",
     "乾淨 L4 的 SheetSage2 尚未設定，須預備額外轉譜環境",
     "僅正文聲明最小權限，未在 frontmatter 預先放行網路、寫入和子程序",
     "沒有觸發率、品質或跨機型效能保證"
-  ]
+  ],
+  "t4_compatibility_v0_1_2": {
+    "date": "2026-12-16",
+    "decision": "PASS",
+    "device": "Tesla T4",
+    "shape": "SHAPE_STANDARD",
+    "model_version": "0.1.2",
+    "release_sha256": "6e7826040cf6b85bb810f7f261d9a38a6b4dfa59ba76ff07538d1d09a931f714",
+    "weights": "lm-int8",
+    "backend": "vllm",
+    "dtype": "float16",
+    "capability": 7.5,
+    "free_mib": 14913,
+    "setup_seconds": 95,
+    "download_seconds": 184,
+    "startup_seconds": 876,
+    "render_seconds": 42.7,
+    "vram_used_mib_after_render": 13389,
+    "output": {
+      "format": "flac",
+      "seconds": 30.0,
+      "sample_rate": 48000,
+      "channels": 2,
+      "bytes": 5620836,
+      "sha256": "4dc2854de65cfb6c877aa0ef4a4c395e65417a0b80c1b592637fbbbf4f6cdea6"
+    },
+    "downloaded_to_local": false,
+    "default_changed": true,
+    "runtime_removed": true,
+    "compute_units_consumed": null
+  }
 }

@@ -1,4 +1,4 @@
-"""ACE Music v0.1.1 on a dedicated Colab session. Importing has no side effects."""
+"""ACE Music v0.1.2 on a dedicated Colab session. Importing has no side effects."""
 from pathlib import Path
 import hashlib
 import json
@@ -13,8 +13,8 @@ import tarfile
 import urllib.request
 import uuid
 
-RELEASE = "https://github.com/ACE-Music/ACE-Music-V1-Flash/releases/download/v0.1.1/acemusic-linux-x86_64.tar.gz"
-PIN = "9527e3f9fb7be101be0388cdec2b683f138517a66b14c2bb3eb0b5647df1cad0"
+RELEASE = "https://github.com/ACE-Music/ACE-Music-V1-Flash/releases/download/v0.1.2/acemusic-linux-x86_64.tar.gz"
+PIN = "6e7826040cf6b85bb810f7f261d9a38a6b4dfa59ba76ff07538d1d09a931f714"
 FORMATS = ("wav", "mp3", "flac")
 
 
@@ -89,13 +89,13 @@ def command(job, directory, *, original_seconds=None):
 
 
 def default_runtime_spec(specs):
-    """Return the eligible standard L4 key. Authorization is handled by the host."""
+    """Return the eligible standard T4 key. Authorization is handled by the host."""
     for spec in specs:
         key = spec.get("key") or {}
         if (spec.get("eligible") is True and key.get("variant") == "VARIANT_GPU"
-                and key.get("accelerator") == "L4" and key.get("shape") == "SHAPE_STANDARD"):
+                and key.get("accelerator") == "T4" and key.get("shape") == "SHAPE_STANDARD"):
             return dict(key)
-    raise ValueError("standard_l4_unavailable")
+    raise ValueError("standard_t4_unavailable")
 
 
 def probe():
@@ -134,7 +134,8 @@ class Studio:
     def create(cls, *, authorized=False):
         require(authorized is True, "approval_required")
         hw = probe()
-        require(hw["capability"] >= 8.0, "check_pre_ampere_compatibility")
+        # From v0.1.2 the LM runs FP16 below 8.0; vLLM 0.34.0 itself needs 7.5 (Turing, T4).
+        require(hw["capability"] >= 7.5, "check_pre_turing_compatibility")
         require(hw["free_mib"] >= 14000 and hw["disk_gib"] >= 40, "resource_review")
         root = Path("/content/ace-" + uuid.uuid4().hex)
         root.mkdir(mode=0o700)
@@ -143,7 +144,7 @@ class Studio:
     def install(self):
         archive = self.root / "cli.tar.gz"
         with urllib.request.urlopen(RELEASE, timeout=90) as src:
-            buf = src.read(4600000)
+            buf = src.read(6000000)
         require(hashlib.sha256(buf).hexdigest() == PIN, "release_checksum")
         archive.write_bytes(buf)
         with tarfile.open(archive) as bundle:

@@ -26,3 +26,13 @@
 實際執行 `python -B stage_gate.py ace-music-colab --stage create --require-security --json`，以本機維護工具的 scripts 目錄定位 stage_gate.py。初次指出兩個用途不明的連結，補足使用時機後通過。安全檢查有一項權限宣告提醒。技能正文說明檔案、網路及子程序範圍，未在 frontmatter 預先放行工具，仍依宿主授權執行。未執行付費 benchmark。
 
 維護時重跑 SkillOps stage_gate.py 的 create 與安全檢查，外部稽核器僅供維護。回滾只需停止引用此資料夾。已交付的音檔與原作應分開保留。
+
+## 標準 T4 預設化驗證　2026-12-16
+上游 ACE Music v0.1.2（2026-12-13 發行）在算力版本低於 8.0 的 CUDA 裝置上將語言模型改為 FP16，並註明 vLLM 0.34.0 的下限為 7.5。本次將技能釘選的發行檔改為 v0.1.2，選機門檻由 8.0 降為 7.5，再以修改後的 colab_job.py 實測。
+
+- 透過 Colab MCP（Pro 方案）建立一台 SHAPE_STANDARD 的 Tesla T4，驅動 580.82.07，可用顯存 14,913 MiB，磁碟 235 GiB。v0.1.2 Linux x86_64 壓縮檔 4,625,975 bytes，SHA-256 為 6e7826040cf6b85bb810f7f261d9a38a6b4dfa59ba76ff07538d1d09a931f714，由技能下載後比對通過。原程式只讀前 4,600,000 bytes，已放寬為 6,000,000。
+- hardware --json 建議 vLLM、lm-int8、16 GB 級設定，依據仍為估算。setup 約 95 秒，download 約 184 秒，均成功。
+- 服務啟動約 876 秒，超過單次執行上限，沿用原 executionId 重接後取得結果。lm.log 顯示 dtype=torch.float16；vLLM 引擎初始化約 531 秒，含 Triton 為 sm_75 編譯核心。FlashAttention 2 不支援 7.5，vLLM 自動改用其他注意力實作，未影響啟動。
+- 一首文字配樂，種子 42，目標 30 秒，生成約 42.7 秒，音樂 token 約 60 tok/s。FLAC 48000 Hz 雙聲道、30.0 秒、5,620,836 bytes，遠端 ffmpeg 完整解碼通過，SHA-256 為 4dc2854de65cfb6c877aa0ef4a4c395e65417a0b80c1b592637fbbbf4f6cdea6。生成後顯存使用 13,389 / 15,360 MiB。
+- 本次未下載回本機，未試聽，未比較 FP16 與 BF16。未測翻唱、重做與歌詞演唱。服務已停止，自建 session 已關閉，delete_runtime 後以 list_runtimes 確認已移除。未取得扣點明細。
+- 預設機型改為標準 T4，缺少該規格時停止並回報 standard_t4_unavailable，不自動改用 L4 或 A100。本機 `python -B -m unittest discover -s tests -v` 20 項通過，含標準 T4 選機、7.0 拒絕與 7.5 放行。

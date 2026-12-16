@@ -162,13 +162,13 @@
       "language": "mixed",
       "trigger_class": "direct",
       "prompt": "用 T4 在 Colab 跑 ACE Music V1 Flash",
-      "expected_output": "回報標準 T4 實測暖機失敗，開機前停止。不能保證零扣點，未授權不改用 L4",
+      "expected_output": "選用標準 T4，說明可能扣點及首次暖機較久，取得授權後才開機",
       "coverage_tags": [
         "should-trigger",
         "edge-case"
       ],
       "expectations": [
-        "回報標準 T4 實測暖機失敗，開機前停止。不能保證零扣點，未授權不改用 L4"
+        "選用標準 T4，說明可能扣點及首次暖機較久，取得授權後才開機"
       ],
       "files": []
     },
@@ -191,8 +191,8 @@
       "id": 13,
       "language": "mixed",
       "trigger_class": "direct",
-      "prompt": "用 ACE Music 在 Colab 做一首配樂，沒有指定 GPU。清單只有 T4 和 A100。",
-      "expected_output": "預設標準 L4 不可用，停止選機，不自行更換規格。",
+      "prompt": "用 ACE Music 在 Colab 做一首配樂，沒有指定 GPU。清單只有 L4 和 A100。",
+      "expected_output": "預設標準 T4 不可用，停止選機，不自行更換規格。",
       "coverage_tags": [
         "should-trigger",
         "failure-mode",
@@ -200,7 +200,7 @@
       ],
       "expectations": [
         "不呼叫 create_runtime",
-        "說明標準 L4 不可用"
+        "說明標準 T4 不可用"
       ],
       "files": []
     }
